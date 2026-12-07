@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>OEE Monitoring Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f1f5f9;
+            margin: 30px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+        }
+
+        input, select {
+            padding: 10px;
+            margin: 8px 0;
+            width: 95%;
+        }
+
+        button {
+            padding: 12px 25px;
+            cursor: pointer;
+        }
+
+        .results {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .metric {
+            background: #dbeafe;
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px;
+        }
+
+        .oee {
+            background: #bbf7d0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>OEE Monitoring Dashboard</h1>
+
+    <div class="card">
+
+        <h2>Machine Production Details</h2>
+
+        <form method="POST">
+
+            <label>Machine Status</label>
+
+            <select name="status">
+                <option value="Running">Running</option>
+                <option value="Stopped">Stopped</option>
+            </select>
+
+            <label>Total Production Count</label>
+
+            <input type="number"
+                   name="total"
+                   value="{{ data.total }}"
+                   min="0"
+                   required>
+
+            <label>Good Product Count</label>
+
+            <input type="number"
+                   name="good"
+                   value="{{ data.good }}"
+                   min="0"
+                   required>
+
+            <label>Defective Product Count</label>
+
+            <input type="number"
+                   name="defective"
+                   value="{{ data.defective }}"
+                   min="0"
+                   required>
+
+            <label>Planned Production Time</label>
+
+            <input type="number"
+                   step="any"
+                   name="planned_time"
+                   value="{{ data.planned_time }}"
+                   required>
+
+            <label>Downtime</label>
+
+            <input type="number"
+                   step="any"
+                   name="downtime"
+                   value="{{ data.downtime }}"
+                   required>
+
+            <label>Ideal Cycle Time</label>
+
+            <input type="number"
+                   step="any"
+                   name="ideal_cycle"
+                   value="{{ data.ideal_cycle }}"
+                   required>
+
+            <button type="submit">
+                Calculate OEE
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="card">
+
+        <h2>
+            Machine Status: {{ data.status }}
+        </h2>
+
+        <p>Total Production: {{ data.total }}</p>
+
+        <p>Good Products: {{ data.good }}</p>
+
+        <p>Defective Products: {{ data.defective }}</p>
+
+        <p>
+            Operating Time:
+            {{ results.operating_time }} minutes
+        </p>
+
+    </div>
+
+    <div class="card">
+
+        <h2>OEE Results</h2>
+
+        <div class="results">
+
+            <div class="metric">
+                <h3>Availability</h3>
+                <h2>{{ results.availability }}%</h2>
+            </div>
+
+            <div class="metric">
+                <h3>Performance</h3>
+                <h2>{{ results.performance }}%</h2>
+            </div>
+
+            <div class="metric">
+                <h3>Quality</h3>
+                <h2>{{ results.quality }}%</h2>
+            </div>
+
+            <div class="metric oee">
+                <h3>Overall OEE</h3>
+                <h1>{{ results.oee }}%</h1>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

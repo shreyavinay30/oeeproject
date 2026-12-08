@@ -22,6 +22,7 @@ pipeline {
                     -v "%cd%:/work" ^
                     aquasec/trivy:0.77.0 image ^
                     --input /work/oee-app.tar ^
+                    --timeout 15m ^
                     --format json ^
                     --output /work/trivy-report.json
                 '''
@@ -47,7 +48,7 @@ pipeline {
 
     post {
         always {
-            archiveArtifacts artifacts: 'trivy-report.json,oee-app.tar,reports/zap-report.html',
+            archiveArtifacts artifacts: 'trivy-report.json,reports/zap-report.html',
                              allowEmptyArchive: true
         }
     }

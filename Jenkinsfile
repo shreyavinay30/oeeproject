@@ -13,18 +13,15 @@ pipeline {
             steps {
                 bat '''
                     docker run --rm ^
-                    -v /var/run/docker.sock:/var/run/docker.sock ^
+                    -v "%cd%:/work" ^
                     aquasec/trivy:0.77.0 image ^
                     --format json ^
-                    --output /tmp/trivy-report.json ^
+                    --output /work/trivy-report.json ^
                     oee-app:latest
                 '''
             }
             post {
                 always {
-                    bat '''
-                        docker cp oee-container:/tmp/trivy-report.json trivy-report.json
-                    '''
                     archiveArtifacts artifacts: 'trivy-report.json',
                                      allowEmptyArchive: true
                 }

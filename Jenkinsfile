@@ -2,6 +2,10 @@
 pipeline {
     agent any
 
+    options {
+        skipDefaultCheckout(true)
+    }
+
     stages {
         stage('Checkout') {
             steps {
@@ -12,19 +16,15 @@ pipeline {
         stage('Trivy Scan') {
             steps {
                 bat '''
+                    docker save oee-app:latest -o oee-app.tar
+
                     docker run --rm ^
                     -v "%cd%:/work" ^
                     aquasec/trivy:0.77.0 image ^
+                    --input /work/oee-app.tar ^
                     --format json ^
-                    --output /work/trivy-report.json ^
-                    oee-app:latest
+                    --output /work/trivy-report.json
                 '''
-            }
-            post {
-                always {
-                    archiveArtifacts artifacts: 'trivy-report.json',
-                                     allowEmptyArchive: true
-                }
             }
         }
 
@@ -42,12 +42,13 @@ pipeline {
                     -I
                 '''
             }
-            post {
-                always {
-                    archiveArtifacts artifacts: 'reports/zap-report.html',
-                                     allowEmptyArchive: true
-                }
-            }
+        }
+    }
+
+    post {
+        always {
+            archiveArtifacts artifacts: 'trivy-report.json,oee-app.tar,reports/zap-report.html',
+                             allowEmptyArchive: true
         }
     }
 }
